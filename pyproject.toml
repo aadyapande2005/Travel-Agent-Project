@@ -24,3 +24,10 @@ dependencies = [
     "tavily-python==0.7.24",
     "uvicorn==0.48.0",
 ]
+
+[dependency-groups]
+test = [
+    "httpx>=0.28,<1",
+    "pytest>=8.4,<9",
+    "pytest-cov>=6.2,<7",
+]

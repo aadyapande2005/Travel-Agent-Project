@@ -10,7 +10,8 @@ Key ideas:
 
 Contents
 - `app.py`: FastAPI web frontend and API endpoints
-- `backend.py`: core agent orchestration / travel-planner logic
+- `backend.py`: compatibility exports for the travel-planning API
+- `travel_agent/`: backend package, split by state, configuration, agents, graph, database, and service
 - `mcp_client.py`: client helpers to interact with the MCP server
 - `custom_weather_mcp_server.py`: example MCP server for weather checks
 - `templates/`, `static/`: frontend UI assets (HTML, JS, CSS)
@@ -68,10 +69,17 @@ API Endpoints
 - `GET /health` — basic health check and features list
 
 Configuration & environment
-- Secrets and API keys are not included in the repo. Use environment variables or a `.env` file for any required keys consumed by `langgraph`, `langchain`, or other adapters.
+- Create a PostgreSQL database named `travel_agent` on your local PostgreSQL server, then configure the connection and required API key in `.env`:
+
+```env
+DATABASE_URL=postgresql://localhost:5432/travel_agent
+GROQ_API_KEY=your-groq-api-key
+```
+
+If your local PostgreSQL server requires a username and password, include them in the URL, for example `postgresql://postgres:your-password@localhost:5432/travel_agent`. Localhost connections do not require SSL by default. Remote database URLs use `sslmode=require` unless an `sslmode` is already specified. Keep `.env` out of version control and do not commit secrets.
 
 Development notes
-- The project keeps synchronous convenience wrappers in `backend.py` while running an async FastAPI server — `nest_asyncio` is applied in `app.py` to allow the sync helpers to call async MCP helpers.
+- The travel and approval API endpoints are synchronous FastAPI handlers, so FastAPI runs their blocking LangGraph work in worker threads. This lets the backend's `asyncio.run()` calls for MCP helpers create their own event loops without nesting them inside FastAPI's event loop.
 - Tests are not included; to experiment, interact with the web UI or call the API endpoints directly.
 
 Contributing
